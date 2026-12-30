@@ -2,6 +2,8 @@
 
 A context-aware spam filter for Nigerian SMS messages. COS331 Artificial Intelligence project.
 
+**Live app:** https://boluwatife-max-spam-filter-app-b9vlc0.streamlit.app/
+
 ## Run it
     pip install -r requirements.txt
     python train.py          # evaluate the models
