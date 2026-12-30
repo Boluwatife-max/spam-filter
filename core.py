@@ -97,3 +97,29 @@ def build_model(use_context: bool = True) -> Pipeline:
         ("classifier", LogisticRegression(max_iter=3000, C=4,
                                           class_weight="balanced")),
     ])
+
+
+def train_models(data: pd.DataFrame):
+    """Main (context) model and a words-only model, both with augmentation."""
+    from augment import synthetic
+    full = pd.concat([data, synthetic(20)], ignore_index=True)
+    return (build_model(True).fit(full, full.is_spam),
+            build_model(False).fit(full, full.is_spam))
+
+
+def verdicts(models, rows: pd.DataFrame):
+    """Return (verdict, spam score) per row: spam, suspicious or ok.
+
+    "suspicious": the context model trusts an ordinary phone number, but the
+    words alone look like spam.
+    """
+    main, words = (m.predict_proba(rows)[:, 1] for m in models)
+    out = []
+    for m, w, kind in zip(main, words, rows.sender_type):
+        if m >= 0.5:
+            out.append(("spam", m))
+        elif kind == "phone" and w >= 0.5:
+            out.append(("suspicious", w))
+        else:
+            out.append(("ok", m))
+    return out
